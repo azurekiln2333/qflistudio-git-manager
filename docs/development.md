@@ -47,7 +47,7 @@ The build and test policy is cloud-only, as stated in `AGENTS.md`:
 
 Forbidden local invocations include `flutter`, `dart`, `pub`, `gradle`, `cmake`, `ninja`, `cargo`, `npm`, `hvigor`, code formatters, code generators, emulators, and WSL.
 
-Never invoke `rg`, `rg.exe`, ripgrep, or a multi-threaded full-disk scan. Use targeted reads instead.
+Never invoke `rg`, `rg.exe`, ripgrep, Everything (`es.exe`, Everything CLI), LocalMCP `search_files`, or any other full-disk or broad scanning tool. Use targeted reads of specific files or small directories only, and keep local CPU usage low: no high-concurrency heavy commands, no scanning.
 
 ## 4. Continuous integration
 
@@ -114,4 +114,5 @@ CI produces unsigned Windows zips, Linux `tar.gz` bundles, and unsigned macOS `.
 - Temporary worktrees and scratch files live under `E:\MyNewProjects\Temp\<repo>-<purpose>-<YYYYMMDD>` only.
 - Never create `_handoff/`, `_wt/`, or scratch files inside the project directory.
 - Project-local `.agents/`, `.claude/`, `.codex/`, `.pi/`, `.cursor/`, `.opencode/`, `.trae/`, `.workbuddy-ai/` and related directories are ignored and must not be created. Global skills and hooks live in the user profile.
+- Delete nothing yourself: no `rm`, `del`, `Remove-Item`, `rmdir`, `git clean`, `git branch -d/-D`, `git push --delete`, or `git worktree remove`. Untracking with `git rm --cached -r` keeps disk files and is allowed. Everything that should disappear is reported as an exact path and ref list for the user to delete.
 - Keep `.trellis/` and `AGENTS.md` under version control.

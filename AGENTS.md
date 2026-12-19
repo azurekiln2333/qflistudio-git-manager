@@ -14,7 +14,9 @@ They are versioned so a fresh clone on another machine keeps the same constraint
 ## 2. Search discipline
 
 - Never invoke `rg`, `rg.exe`, ripgrep, or any multi-threaded full-disk scan command.
-- Inspect code with targeted file reads, or single-file / small-directory lookups.
+- Never invoke Everything (`es.exe`, Everything CLI) or any LocalMCP `search_files` / Everything-backed search.
+- Inspect code with targeted file reads, or single-file / small-directory lookups only.
+- Keep local CPU usage low: no high-concurrency heavy commands and no scanning.
 
 ## 3. CI throttling
 
@@ -43,7 +45,9 @@ They are versioned so a fresh clone on another machine keeps the same constraint
 
 - Temporary worktrees, repository copies, and scratch files live only under `E:\MyNewProjects\Temp\<repo>-<purpose>-<YYYYMMDD>`.
 - Never create `_handoff/`, `_wt/`, or any temporary file inside the project directory or the user home directory.
-- Recycle a finished worktree with `git switch --detach` then `git worktree move <src> E:\MyNewProjects\Temp\ARecyclerBin\`. Do not delete files yourself; the recycle directory is emptied by the user.
+- DELETE NOTHING YOURSELF. Never run `rm`, `del`, `Remove-Item`, `rmdir`, `git clean`, `git branch -d/-D`, `git push --delete`, `git worktree remove`, or delete any file, directory, branch, or worktree. The only removal-like Git operations allowed are merging a pull request on GitHub without `--delete-branch`, adding `.gitignore` entries, and `git rm --cached -r` to untrack index entries while keeping disk files.
+- Anything that should be deleted (merged branches, old worktrees, untracked `.agents/`, `.claude/`, `.codex/`, `.pi/`, `.cursor/`, `.opencode/`, `.trae/`, `.workbuddy-ai/` directories) is reported as an exact path and ref list; the user deletes it personally.
+- Recycle a finished worktree by `git switch --detach` then `git worktree move <src> E:\MyNewProjects\Temp\ARecyclerBin\`; the recycle directory is emptied by the user.
 - Never commit runtime state, caches, logs, downloaded artifacts, coverage output, or secrets.
 - Project-local agent directories are forbidden and ignored from day one: `.agents/`, `.claude/`, `.codex/`, `.pi/`, `.cursor/`, `.opencode/`, `.trae/`, `.workbuddy-ai/`, `.gemini/`, `.iflow/`, `.kilo/`, `.kiro/`, `.qwen/`, `.roo/`, `.windsurf/`. Global skills, hooks, and prompts under the user profile are the single source of truth.
 - Keep `.trellis/` and this `AGENTS.md` in version control.
