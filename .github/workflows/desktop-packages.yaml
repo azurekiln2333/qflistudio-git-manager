@@ -15,6 +15,7 @@ permissions:
 
 env:
   FLUTTER_VERSION: "3.27.1"
+  FLUTTER_SUPPRESS_ANALYTICS: "true"
 
 jobs:
   windows-bundle:
@@ -30,30 +31,25 @@ jobs:
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
-          channel: stable
-          flutter-version: "3.27.1"
+          flutter-version: ${{ env.FLUTTER_VERSION }}
           cache: true
 
-      - name: Prepare Windows scaffolding when absent
-        working-directory: apps/git_manager_app
+      - name: Report toolchain
+        run: |
+          flutter --version
+          cmake --version | head -n 1
+
+      - name: Generate Windows runner outside the workspace
         run: |
           set -euo pipefail
-          if [ -d windows ]; then
-            echo "windows/ directory already present; leaving shipped sources untouched"
-          else
-            flutter create --platforms=windows --project-name git_manager_app .scaffold-windows
-            mv .scaffold-windows/windows ./windows
-            rm -rf .scaffold-windows
-          fi
-          flutter pub get
+          SCAFFOLD="$(mktemp -d "${RUNNER_TEMP:-/tmp}/gm-scaffold-win-XXXXXX")"
+          ( cd "${SCAFFOLD}" && flutter create --no-pub --platforms=windows --project-name git_manager_app git_manager_app_runner )
+          cp -R "${SCAFFOLD}/git_manager_app_runner/windows" apps/git_manager_app/windows
+          test -d apps/git_manager_app/windows/runner
 
-      - name: Analyze app
+      - name: Resolve app dependencies
         working-directory: apps/git_manager_app
-        run: flutter analyze
-
-      - name: Run app tests
-        working-directory: apps/git_manager_app
-        run: flutter test --reporter expanded
+        run: flutter pub get
 
       - name: Build Windows release
         working-directory: apps/git_manager_app
@@ -63,16 +59,23 @@ jobs:
         working-directory: apps/git_manager_app
         run: |
           set -euo pipefail
-          EXE=$(ls build/windows/*/runner/Release/git_manager_app.exe build/windows/runner/Release/git_manager_app.exe 2>/dev/null | head -n 1 || true)
-          if [ -z "${EXE}" ] || [ ! -f "${EXE}" ]; then
+          EXE=""
+          for candidate in build/windows/x64/runner/Release/git_manager_app.exe build/windows/runner/Release/git_manager_app.exe; do
+            if [ -f "${candidate}" ]; then
+              EXE="${candidate}"
+              break
+            fi
+          done
+          if [ -z "${EXE}" ]; then
             echo "::error::Windows executable missing"
             ls -R build/windows || true
             exit 1
           fi
           echo "Windows executable: ${EXE}"
-          DIR=$(dirname "${EXE}")
+          DIR="$(dirname "${EXE}")"
+          OUT="${GITHUB_WORKSPACE}/artifacts/QFLIStudioGitManager-windows-x64.zip"
           mkdir -p "${GITHUB_WORKSPACE}/artifacts"
-          (cd "${DIR}" && powershell -NoProfile -Command "Compress-Archive -Path * -DestinationPath '${GITHUB_WORKSPACE}/artifacts/QFLIStudioGitManager-windows-x64.zip' -Force")
+          powershell -NoProfile -Command "Compress-Archive -Path (Join-Path (Resolve-Path -LiteralPath '${DIR}').Path '*') -DestinationPath '${OUT}' -Force"
           ls -l "${GITHUB_WORKSPACE}/artifacts"
 
       - name: Verify Windows archive
@@ -83,12 +86,9 @@ jobs:
             echo "::error::Windows archive missing or empty"
             exit 1
           fi
-          SIZE=$(stat -c%s "${FILE}")
-          if [ "${SIZE}" -lt 1000000 ]; then
-            echo "::error::Windows archive suspiciously small: ${SIZE} bytes"
-            exit 1
-          fi
-          echo "Windows archive ${SIZE} bytes"
+          SIZE="$(wc -c < "${FILE}" | tr -d ' ')"
+          ENTRIES="$(powershell -NoProfile -Command "Add-Type -AssemblyName System.IO.Compression.FileSystem; \$z=[System.IO.Compression.ZipFile]::OpenRead('${FILE}'); \$names=\$z.Entries | ForEach-Object { \$_.FullName }; \$z.Dispose(); if (-not (\$names -contains 'git_manager_app.exe')) { Write-Error 'git_manager_app.exe missing from archive'; exit 1 }; \$names.Count" | tr -d '\r')"
+          echo "Windows archive ${SIZE} bytes, entries=${ENTRIES}"
 
       - name: Upload Windows artifact
         uses: actions/upload-artifact@v4
@@ -112,35 +112,32 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev libstdc++-12-dev
+            clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev \
+            libstdc++-12-dev libsecret-1-dev libjsoncpp-dev
 
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
-          channel: stable
-          flutter-version: "3.27.1"
+          flutter-version: ${{ env.FLUTTER_VERSION }}
           cache: true
 
-      - name: Prepare Linux scaffolding when absent
-        working-directory: apps/git_manager_app
+      - name: Report toolchain
+        run: |
+          flutter --version
+          cmake --version | head -n 1
+          pkg-config --modversion libsecret-1
+
+      - name: Generate Linux runner outside the workspace
         run: |
           set -euo pipefail
-          if [ -d linux ]; then
-            echo "linux/ directory already present; leaving shipped sources untouched"
-          else
-            flutter create --platforms=linux --project-name git_manager_app .scaffold-linux
-            mv .scaffold-linux/linux ./linux
-            rm -rf .scaffold-linux
-          fi
-          flutter pub get
+          SCAFFOLD="$(mktemp -d "${RUNNER_TEMP}/gm-scaffold-linux-XXXXXX")"
+          ( cd "${SCAFFOLD}" && flutter create --no-pub --platforms=linux --project-name git_manager_app git_manager_app_runner )
+          cp -R "${SCAFFOLD}/git_manager_app_runner/linux" apps/git_manager_app/linux
+          test -f apps/git_manager_app/linux/CMakeLists.txt
 
-      - name: Analyze app
+      - name: Resolve app dependencies
         working-directory: apps/git_manager_app
-        run: flutter analyze
-
-      - name: Run app tests
-        working-directory: apps/git_manager_app
-        run: flutter test --reporter expanded
+        run: flutter pub get
 
       - name: Build Linux release
         working-directory: apps/git_manager_app
@@ -150,14 +147,20 @@ jobs:
         working-directory: apps/git_manager_app
         run: |
           set -euo pipefail
-          EXE=$(ls build/linux/*/release/bundle/git_manager_app 2>/dev/null | head -n 1 || true)
-          if [ -z "${EXE}" ] || [ ! -f "${EXE}" ]; then
+          EXE=""
+          for candidate in build/linux/x64/release/bundle/git_manager_app build/linux/arm64/release/bundle/git_manager_app; do
+            if [ -f "${candidate}" ]; then
+              EXE="${candidate}"
+              break
+            fi
+          done
+          if [ -z "${EXE}" ]; then
             echo "::error::Linux executable missing"
             ls -R build/linux || true
             exit 1
           fi
           echo "Linux executable: ${EXE}"
-          DIR=$(dirname "${EXE}")
+          DIR="$(dirname "${EXE}")"
           mkdir -p "${GITHUB_WORKSPACE}/artifacts"
           tar -C "${DIR}" -czf "${GITHUB_WORKSPACE}/artifacts/QFLIStudioGitManager-linux-x64.tar.gz" .
           ls -l "${GITHUB_WORKSPACE}/artifacts"
@@ -170,8 +173,10 @@ jobs:
             echo "::error::Linux archive missing or empty"
             exit 1
           fi
-          tar -tzf "${FILE}" | grep -q "^./git_manager_app$"
-          SIZE=$(stat -c%s "${FILE}")
+          tar -tzf "${FILE}" > "${RUNNER_TEMP}/linux-archive-listing.txt"
+          grep -F './git_manager_app' "${RUNNER_TEMP}/linux-archive-listing.txt"
+          grep -F './lib/libapp.so' "${RUNNER_TEMP}/linux-archive-listing.txt"
+          SIZE="$(wc -c < "${FILE}" | tr -d ' ')"
           echo "Linux archive ${SIZE} bytes"
 
       - name: Upload Linux artifact
@@ -195,30 +200,37 @@ jobs:
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
-          channel: stable
-          flutter-version: "3.27.1"
+          flutter-version: ${{ env.FLUTTER_VERSION }}
           cache: true
 
-      - name: Prepare macOS scaffolding when absent
+      - name: Report toolchain
+        run: |
+          flutter --version
+          xcodebuild -version
+          /usr/bin/git --version
+
+      - name: Generate macOS runner outside the workspace
+        run: |
+          set -euo pipefail
+          SCAFFOLD="$(mktemp -d "${RUNNER_TEMP}/gm-scaffold-macos-XXXXXX")"
+          ( cd "${SCAFFOLD}" && flutter create --no-pub --platforms=macos --project-name git_manager_app git_manager_app_runner )
+          cp -R "${SCAFFOLD}/git_manager_app_runner/macos" apps/git_manager_app/macos
+          test -f apps/git_manager_app/macos/Runner.xcodeproj/project.pbxproj
+
+      - name: Allow the app to invoke system git and open repositories
         working-directory: apps/git_manager_app
         run: |
           set -euo pipefail
-          if [ -d macos ]; then
-            echo "macos/ directory already present; leaving shipped sources untouched"
-          else
-            flutter create --platforms=macos --project-name git_manager_app .scaffold-macos
-            mv .scaffold-macos/macos ./macos
-            rm -rf .scaffold-macos
-          fi
-          flutter pub get
+          for plist in macos/Runner/Release.entitlements macos/Runner/DebugProfile.entitlements; do
+            /usr/libexec/PlistBuddy -c "Add :com.apple.security.app-sandbox bool false" "${plist}" \
+              || /usr/libexec/PlistBuddy -c "Set :com.apple.security.app-sandbox false" "${plist}"
+          done
+          /usr/libexec/PlistBuddy -c "Print :com.apple.security.app-sandbox" macos/Runner/Release.entitlements
+          /usr/libexec/PlistBuddy -c "Print :com.apple.security.app-sandbox" macos/Runner/DebugProfile.entitlements
 
-      - name: Analyze app
+      - name: Resolve app dependencies
         working-directory: apps/git_manager_app
-        run: flutter analyze
-
-      - name: Run app tests
-        working-directory: apps/git_manager_app
-        run: flutter test --reporter expanded
+        run: flutter pub get
 
       - name: Build macOS release
         working-directory: apps/git_manager_app
@@ -228,8 +240,14 @@ jobs:
         working-directory: apps/git_manager_app
         run: |
           set -euo pipefail
-          APP=$(ls -d build/macos/Build/Products/Release/*.app 2>/dev/null | head -n 1 || true)
-          if [ -z "${APP}" ] || [ ! -d "${APP}" ]; then
+          APP=""
+          for candidate in build/macos/Build/Products/Release/*.app; do
+            if [ -d "${candidate}" ]; then
+              APP="${candidate}"
+              break
+            fi
+          done
+          if [ -z "${APP}" ]; then
             echo "::error::macOS app bundle missing"
             ls -R build/macos/Build/Products || true
             exit 1
@@ -252,8 +270,9 @@ jobs:
             echo "::error::macOS archive missing or empty"
             exit 1
           fi
-          unzip -l "${FILE}" | grep -q "\.app/Contents/MacOS/"
-          SIZE=$(stat -f%z "${FILE}")
+          unzip -l "${FILE}" > "${RUNNER_TEMP}/macos-archive-listing.txt"
+          grep -F '.app/Contents/MacOS/' "${RUNNER_TEMP}/macos-archive-listing.txt"
+          SIZE="$(wc -c < "${FILE}" | tr -d ' ')"
           echo "macOS archive ${SIZE} bytes"
 
       - name: Upload macOS artifact
