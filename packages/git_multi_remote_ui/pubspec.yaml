@@ -1,0 +1,18 @@
+name: git_multi_remote_ui
+description: Reusable Flutter widgets and pages for multi-remote Git management.
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ^3.5.0
+  flutter: ">=3.24.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  git_multi_remote_core:
+    path: ../git_multi_remote_core
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter

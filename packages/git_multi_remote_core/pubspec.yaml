@@ -1,0 +1,16 @@
+name: git_multi_remote_core
+description: Pure Dart engine for keeping one local Git repository in sync with several remotes.
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ^3.5.0
+
+dependencies:
+  archive: ^3.6.1
+  crypto: ^3.0.5
+  http: ^1.2.2
+  path: ^1.9.0
+
+dev_dependencies:
+  test: ^1.25.8

@@ -1,0 +1,23 @@
+name: git_manager_app
+description: Standalone desktop application for QFLIStudio Git Manager.
+version: 0.1.0+1
+publish_to: none
+
+environment:
+  sdk: ^3.5.0
+  flutter: ">=3.24.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  git_multi_remote_core:
+    path: ../../packages/git_multi_remote_core
+  git_multi_remote_ui:
+    path: ../../packages/git_multi_remote_ui
+  file_selector: ^1.0.3
+  flutter_secure_storage: ^9.2.2
+  path_provider: ^2.1.4
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
