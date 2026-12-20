@@ -29,7 +29,7 @@ They are versioned so a fresh clone on another machine keeps the same constraint
 ## 4. Branches, PRs, and history
 
 - Code and workflow changes go through a branch and a pull request. Every PR check must be `success` before merge.
-- `main` is the only long-lived branch. Delete the local and remote feature branch after merge.
+- `main` is the only long-lived branch. After a pull request merges, the local and remote feature branch is listed for the user to delete personally; nobody deletes it themselves.
 - Commit each logical change separately. Conventional Commits, English imperative mood, subject line at most 72 characters, for example `feat(core): add multi-remote orchestrator`.
 - No AI attribution: never add `Co-Authored-By`, `Generated with`, or similar trailers.
 - Look at `git status` before every commit. Stage only the files you changed; leave other agents' work untouched.
