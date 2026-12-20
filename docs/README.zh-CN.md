@@ -34,7 +34,7 @@ QFLIStudio Git Manager 让同一个本地仓库同时同步到多个远程仓库
 
 | 平台 | 来源 | 验证方式 |
 |---|---|---|
-| Windows | Git for Windows / MinGit 官方发布资源 | 解压前校验上游公布的 SHA-256 |
+| Windows | Git for Windows / MinGit 官方发布资源 | 官方 GitHub 发布元数据中该资源的 `digest` 字段（`sha256:<hex>`），解压前校验 |
 | macOS | Apple 官方开发工具（`xcode-select --install`） | 由系统官方流程处理 |
 | Linux | 发行版官方仓库 `apt`、`dnf`、`pacman`，或官方 Homebrew 渠道 | 发行版签名的软件包元数据 |
 

@@ -35,7 +35,7 @@ Ownership boundaries:
 3. The app package is the only layer allowed to use OS plugins such as `file_selector`, `path_provider`, and `flutter_secure_storage`.
 4. Desktop Git access uses the official system `git` executable through an injected process runner. `qfli_git`, `libgit2`, and mobile native Git code are not part of desktop targets.
 5. Credentials never enter `.git/config`, log text, or plain-text persistence. Remote URLs containing user, password, or token material are rejected on save and redacted when displayed.
-6. Installers verify a provider-published SHA-256 before extracting, reject archive path traversal, and fail closed on mismatch.
+6. Installers verify the provider-published SHA-256 (on Windows, the release asset `digest` field) before extracting, reject archive path traversal, and fail closed on mismatch.
 
 ## 3. Local work is source-only
 
@@ -103,11 +103,11 @@ git push origin <branch>
 
 | Platform | Provider | Verification |
 |---|---|---|
-| Windows | Official Git for Windows / MinGit release asset | Provider-published SHA-256 verified before extraction |
+| Windows | Official Git for Windows / MinGit release asset | `digest` field (`sha256:<hex>`) published on the release asset in the official GitHub release metadata, verified before extraction |
 | macOS | Official Apple developer tools via `xcode-select --install` | Provider-driven system flow |
 | Linux | Official distribution packages via `apt`, `dnf`, `pacman`, or the official Homebrew channel | Provider signed package metadata |
 
-A locally computed digest is never presented as trusted verification. When the provider publishes no matching digest, the app shows the official guidance instead of downloading a binary it cannot verify.
+A locally computed digest is never presented as trusted verification. On Windows, the expected checksum is the `digest` field of the selected asset in `https://api.github.com/repos/git-for-windows/git/releases/latest`; when that field is missing or malformed, or the asset URL leaves the official repository release path, the installer reports the official guidance instead of downloading a binary it cannot verify.
 
 ## 8. Unsigned artifacts
 

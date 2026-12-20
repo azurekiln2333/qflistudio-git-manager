@@ -34,7 +34,7 @@ QFLIStudio Git Manager 讓同一個本機儲存庫同時同步到多個遠端儲
 
 | 平台 | 來源 | 驗證方式 |
 |---|---|---|
-| Windows | Git for Windows / MinGit 官方發行檔 | 解壓縮前驗證上游公布的 SHA-256 |
+| Windows | Git for Windows / MinGit 官方發行檔 | 官方 GitHub 發行中介資料中該檔案的 `digest` 欄位（`sha256:<hex>`），解壓縮前驗證 |
 | macOS | Apple 官方開發工具（`xcode-select --install`） | 由系統官方流程處理 |
 | Linux | 發行版官方套件庫 `apt`、`dnf`、`pacman`，或官方 Homebrew 管道 | 發行版簽章的套件中繼資料 |
 

@@ -34,7 +34,7 @@ Desktop builds use the official system `git` command line tool. Mobile Git imple
 
 | Platform | Source | Verification |
 |---|---|---|
-| Windows | Official Git for Windows / MinGit release asset | Provider-published SHA-256, checked before extraction |
+| Windows | Official Git for Windows / MinGit release asset | Release asset `digest` (`sha256:<hex>`) from the official GitHub release metadata, checked before extraction |
 | macOS | Official Apple developer tools (`xcode-select --install`) | Provider handled system install flow |
 | Linux | Official distribution packages via `apt`, `dnf`, or `pacman`, or the official Homebrew channel | Provider signed package metadata |
 
