@@ -1,0 +1,124 @@
+# ---------------------------------------------------------------------------
+# Project-local agent skills / hooks / platform tooling.
+# Global skills, hooks, prompts, and extensions live in the user profile.
+# These directories must never be created, tracked, or committed here.
+# ---------------------------------------------------------------------------
+.agents/
+.claude/
+.codex/
+.pi/
+.cursor/
+.opencode/
+.trae/
+.workbuddy-ai/
+.gemini/
+.iflow/
+.kilo/
+.kiro/
+.qwen/
+.roo/
+.windsurf/
+
+# ---------------------------------------------------------------------------
+# Dart / Flutter
+# ---------------------------------------------------------------------------
+.dart_tool/
+.packages
+.pub-cache/
+.pub/
+build/
+coverage/
+*.lock.tmp
+
+# Flutter generated plugin registrants and ephemeral folders
+**/ephemeral/
+**/GeneratedPluginRegistrant.*
+**/generated_plugin_registrant.*
+**/generated_plugins.cmake
+apps/git_manager_app/macos/Flutter/Flutter-Generated.xcconfig
+apps/git_manager_app/macos/Flutter/GeneratedPluginRegistrant.swift
+
+# ---------------------------------------------------------------------------
+# Native build output
+# ---------------------------------------------------------------------------
+*.o
+*.obj
+*.a
+*.lib
+*.dll
+*.dylib
+*.so
+*.exe
+*.pdb
+*.ilk
+*.exp
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+*.ninja
+.ninja_deps
+.ninja_log
+
+# ---------------------------------------------------------------------------
+# IDE and editor
+# ---------------------------------------------------------------------------
+.idea/
+.vscode/
+!.vscode/launch.json
+*.iml
+*.ipr
+*.iws
+!/.vscode/extensions.json
+.gradle/
+local.properties
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# ---------------------------------------------------------------------------
+# OS noise
+# ---------------------------------------------------------------------------
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+desktop.ini
+
+# ---------------------------------------------------------------------------
+# Logs, temp, artifacts, secrets
+# ---------------------------------------------------------------------------
+*.log
+*.tmp
+*.temp
+*.bak
+*.orig
+*.rej
+*.swp
+*~
+tmp/
+temp/
+artifacts/
+dist/
+*.zip
+*.tar.gz
+*.tar.xz
+*.7z
+*.dmg
+*.msi
+*.msix
+*.AppImage
+*.snap
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+secrets/
